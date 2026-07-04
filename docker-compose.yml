@@ -1,4 +1,26 @@
 services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    container_name: g08_backend
+    restart: always
+    ports:
+      - "5001:5001"
+    environment:
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USER: earth
+      DB_PASSWORD: earth123
+      DB_NAME: earth_db
+      PORT: 5001
+      NODE_ENV: production
+      NODE_OPTIONS: --max-old-space-size=512
+    depends_on:
+      - mysql
+    networks:
+      - app-network
+
   mysql:
     image: mysql:8.0
     container_name: g08_app
@@ -13,6 +35,12 @@ services:
     volumes:
       - mysql_data:/var/lib/mysql
       - ./database.sql:/docker-entrypoint-initdb.d/database.sql
+    networks:
+      - app-network
 
 volumes:
   mysql_data:
+
+networks:
+  app-network:
+    driver: bridge
